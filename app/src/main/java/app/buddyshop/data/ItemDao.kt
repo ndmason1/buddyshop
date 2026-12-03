@@ -21,7 +21,8 @@ interface ItemDao {
 
     /**
      * Adds an item as needed (unchecked). If an item with the same name (ignoring case)
-     * already exists, it's marked as needed again and moved to [categoryId] instead.
+     * already exists, it's marked as needed again instead. It keeps its current category
+     * unless a [categoryId] is given.
      */
     @Transaction
     suspend fun addOrRestore(name: String, categoryId: Long?) {
@@ -29,7 +30,7 @@ interface ItemDao {
         if (existing == null) {
             insert(Item(name = name, categoryId = categoryId))
         } else {
-            setCategory(existing.id, categoryId)
+            if (categoryId != null) setCategory(existing.id, categoryId)
             setChecked(existing.id, checked = false)
         }
     }

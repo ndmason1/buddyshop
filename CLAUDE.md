@@ -18,7 +18,8 @@ Features: add/remove items, check/uncheck items, alphabetical sorting, custom ca
 
 - Kotlin + Jetpack Compose (Material 3), single activity, one ViewModel, no DI framework.
 - Room 2.8 (via KSP) for local storage. Code is in `app.buddyshop.data`, and exported schemas in `app/schemas/` are committed. Any schema change needs a version bump and a migration, because the data on the phone is real.
-- Item and category names are unique, ignoring case. Adding an existing item un-checks it instead of creating a duplicate.
+- Item and category names are unique, ignoring case. Adding an existing item un-checks it instead of creating a duplicate, and keeps its category unless a different one is chosen.
+- UI: one screen (`ui/ShoppingListScreen.kt`). Tap an item to check it, long-press to edit or delete. The add bar is at the bottom, and the overflow menu has "Delete checked items". Icons are vector drawables in `res/drawable`, not the material-icons library.
 - `BuddyShopApp` owns the repository, and `ShoppingListViewModel` uses it through `ShoppingListViewModel.Factory`.
 - `.\gradlew.bat testDebugUnitTest` runs the unit tests.
 - AGP 9 with built-in Kotlin support, so there's no `kotlin-android` plugin. Versions live in `gradle/libs.versions.toml`.

@@ -4,7 +4,6 @@ import app.buddyshop.data.Category
 import app.buddyshop.data.Item
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ListSectionsTest {
@@ -53,11 +52,10 @@ class ListSectionsTest {
     }
 
     @Test
-    fun `empty categories still get a section`() {
-        val sections = buildSections(emptyList(), listOf(produce))
+    fun `empty categories are left out`() {
+        val sections = buildSections(listOf(Item(id = 1, name = "Milk", categoryId = 2)), listOf(produce, dairy))
 
-        assertEquals(1, sections.size)
-        assertTrue(sections[0].items.isEmpty())
+        assertEquals(listOf(dairy), sections.map { it.category })
     }
 
     @Test

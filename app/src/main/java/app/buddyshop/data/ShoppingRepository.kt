@@ -31,9 +31,13 @@ class ShoppingRepository(private val db: BuddyShopDatabase) {
 
     suspend fun deleteCheckedItems() = items.deleteChecked()
 
-    suspend fun addCategory(name: String): Boolean {
+    /**
+     * Returns the id of the category with this name, creating it if needed,
+     * or null if the name is blank.
+     */
+    suspend fun addCategory(name: String): Long? {
         val trimmed = name.trim()
-        return trimmed.isNotEmpty() && categories.insert(Category(name = trimmed)) != -1L
+        return if (trimmed.isEmpty()) null else categories.getOrCreate(trimmed)
     }
 
     suspend fun renameCategory(categoryId: Long, name: String): Boolean {

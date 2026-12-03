@@ -13,8 +13,7 @@ private val byName = compareBy<String, String>(String.CASE_INSENSITIVE_ORDER) { 
 
 /**
  * Groups items by category. Categories are sorted A–Z, with "Uncategorized" last.
- * Items in each section are sorted A–Z, ignoring case. Categories with no items still
- * get an (empty) section so they show up in the list.
+ * Items in each section are sorted A–Z, ignoring case. Categories with no items are left out.
  */
 fun buildSections(items: List<Item>, categories: List<Category>): List<ListSection> {
     val sortedItems = items.sortedWith(compareBy(byName) { it.name })
@@ -23,7 +22,7 @@ fun buildSections(items: List<Item>, categories: List<Category>): List<ListSecti
 
     val sections = categories
         .sortedWith(compareBy(byName) { it.name })
-        .map { ListSection(it, itemsByCategory[it.id].orEmpty()) }
+        .mapNotNull { category -> itemsByCategory[category.id]?.let { ListSection(category, it) } }
 
     // Items with no category, or one that no longer exists, go under "Uncategorized".
     val uncategorized = sortedItems.filter { it.categoryId == null || it.categoryId !in knownIds }
