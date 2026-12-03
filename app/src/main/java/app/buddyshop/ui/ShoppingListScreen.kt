@@ -56,6 +56,7 @@ fun ShoppingListScreen(viewModel: ShoppingListViewModel = viewModel(factory = Sh
         viewModel.messages.collect { snackbarHostState.showSnackbar(it) }
     }
 
+    var managingCategories by rememberSaveable { mutableStateOf(false) }
     var editingItemId by rememberSaveable { mutableStateOf<Long?>(null) }
     val editingItem = editingItemId?.let { id -> state.sections.flatMap { it.items }.find { it.id == id } }
 
@@ -67,7 +68,21 @@ fun ShoppingListScreen(viewModel: ShoppingListViewModel = viewModel(factory = Sh
         onAddItem = viewModel::addItem,
         onAddCategory = viewModel::addCategory,
         onDeleteChecked = viewModel::deleteCheckedItems,
+        onManageCategories = { managingCategories = true },
     )
+
+    if (managingCategories) {
+        ManageCategoriesDialog(
+            categories = state.categories,
+            itemCounts = state.sections
+                .mapNotNull { section -> section.category?.let { it.id to section.items.size } }
+                .toMap(),
+            onAdd = { viewModel.addCategory(it) },
+            onRename = viewModel::renameCategory,
+            onDelete = viewModel::deleteCategory,
+            onDismiss = { managingCategories = false },
+        )
+    }
 
     if (editingItem != null) {
         EditItemDialog(
@@ -96,13 +111,14 @@ fun ShoppingListContent(
     onAddItem: (name: String, categoryId: Long?) -> Unit,
     onAddCategory: (name: String, onResult: (Long) -> Unit) -> Unit,
     onDeleteChecked: () -> Unit,
+    onManageCategories: () -> Unit,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text("BuddyShop") },
-                actions = { OverflowMenu(state.hasCheckedItems, onDeleteChecked) },
+                actions = { OverflowMenu(state.hasCheckedItems, onDeleteChecked, onManageCategories) },
             )
         },
         bottomBar = {
@@ -123,13 +139,24 @@ fun ShoppingListContent(
 }
 
 @Composable
-private fun OverflowMenu(hasCheckedItems: Boolean, onDeleteChecked: () -> Unit) {
+private fun OverflowMenu(
+    hasCheckedItems: Boolean,
+    onDeleteChecked: () -> Unit,
+    onManageCategories: () -> Unit,
+) {
     var expanded by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { expanded = true }) {
             Icon(painterResource(R.drawable.ic_more_vert), contentDescription = "More options")
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuItem(
+                text = { Text("Manage categories") },
+                onClick = {
+                    expanded = false
+                    onManageCategories()
+                },
+            )
             DropdownMenuItem(
                 text = { Text("Delete checked items") },
                 enabled = hasCheckedItems,
@@ -248,6 +275,7 @@ private fun ShoppingListPreview() {
             onAddItem = { _, _ -> },
             onAddCategory = { _, _ -> },
             onDeleteChecked = {},
+            onManageCategories = {},
         )
     }
 }
